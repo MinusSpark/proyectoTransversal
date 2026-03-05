@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>BINGO UFV</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #e8edf3;
+        margin: 30px;
+        display: flex;
+        justify-content: center;
+    }
+
+    /* CONTENEDOR PRINCIPAL EN 2 COLUMNAS */
+    #container {
+        display: grid;
+        grid-template-columns: 300px 700px;
+        gap: 40px;
+        align-items: start;
+    }
+
+    h1 {
+        text-align: center;
+        margin-bottom: 10px;
+    }
+
+    /* Bola grande */
+    #bola-actual {
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        background: radial-gradient(circle, #ffffff 20%, #ffcc00 80%);
+        margin: 20px auto;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 50px;
+        font-weight: bold;
+        border: 5px solid #c9a200;
+        box-shadow: 0 0 10px #777;
+    }
+
+    /* Historial */
+    #historial {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        margin-bottom: 20px;
+        margin-top: 20px;
+    }
+
+    .hist-bola {
+        width: 55px;
+        height: 55px;
+        border-radius: 50%;
+        background: radial-gradient(circle, #ffffff 20%, #66a3ff 80%);
+        border: 3px solid #1a4fa3;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 20px;
+        font-weight: bold;
+        box-shadow: 0 0 10px #999;
+    }
+
+    /* Botones */
+    button {
+        margin: 10px;
+        padding: 10px 20px;
+        font-size: 18px;
+        cursor: pointer;
+        width: 180px;
+    }
+
+    #left {
+        text-align: center;
+    }
+
+    /* Tablero */
+    #grid {
+        display: grid;
+        grid-template-columns: repeat(10, 1fr);
+        gap: 10px;
+        width: 100%;
+    }
+
+    .bola {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: radial-gradient(circle, #ffffff 20%, #cccccc 80%);
+        border: 2px solid #444;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 22px;
+        font-weight: bold;
+        box-shadow: 0 0 5px #999;
+    }
+
+    .marcada {
+        background: radial-gradient(circle, #ffffff 20%, #ff4444 80%);
+        border-color: rgb(125, 139, 0);
+        color: black;
+        font-weight: bold;
+        box-shadow: 0 0 10px rgb(255, 255, 0);
+    }
+</style>
+</head>
+
+<body>
+
+<div id="container">
+
+    <!-- COLUMNA IZQUIERDA -->
+    <div id="left">
+        <h1>Gran Bingo UFV</h1>
+
+        <div id="bola-actual">—</div>
+
+        <h3>Últimas bolas:</h3>
+        <div id="historial"></div>
+
+        <button onclick="sacarBola()">Sacar bola</button><br>
+        <button onclick="reiniciar()">Reiniciar partida</button>
+    </div>
+
+    <!-- COLUMNA DERECHA: TABLERO -->
+    <div id="grid"></div>
+
+</div>
+
+<script>
+    // Crear las 100 bolas del tablero
+    const grid = document.getElementById("grid");
+
+    for (let i = 1; i <= 99; i++) {
+        const div = document.createElement("div");
+        div.className = "bola";
+        div.id = "bola-" + i;
+        div.textContent = i;
+        grid.appendChild(div);
+    }
+
+    // Lista de bolas disponibles
+    let bolasDisponibles = Array.from({ length: 99 }, (_, i) => i + 1);
+
+    // Historial de últimas 4 bolas
+    let historial = [];
+
+    function sacarBola() {
+        if (bolasDisponibles.length === 0) {
+            alert("¡Ya no quedan bolas!");
+            return;
+        }
+
+        const index = Math.floor(Math.random() * bolasDisponibles.length);
+        const bola = bolasDisponibles.splice(index, 1)[0];
+
+        document.getElementById("bola-actual").textContent = bola;
+        document.getElementById("bola-" + bola).classList.add("marcada");
+
+        historial.unshift(bola);
+        if (historial.length > 4) historial.pop();
+
+        mostrarHistorial();
+    }
+
+    function mostrarHistorial() {
+        const cont = document.getElementById("historial");
+        cont.innerHTML = "";
+
+        historial.forEach(num => {
+            const div = document.createElement("div");
+            div.className = "hist-bola";
+            div.textContent = num;
+            cont.appendChild(div);
+        });
+    }
+
+    function reiniciar() {
+        bolasDisponibles = Array.from({ length: 99 }, (_, i) => i + 1);
+
+        for (let i = 1; i <= 99; i++) {
+            document.getElementById("bola-" + i).classList.remove("marcada");
+        }
+
+        document.getElementById("bola-actual").textContent = "—";
+
+        historial = [];
+        mostrarHistorial();
+    }
+</script>
+
+</body>
+</html>
